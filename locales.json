@@ -1,0 +1,30 @@
+[
+  {
+    "id": "habana-01",
+    "nombre": "El Rincón del Vedado",
+    "zona": "Vedado, La Habana",
+    "especialidad": "Comida criolla y pastas",
+    "rangoPrecio": "$$",
+    "calidadPrecio": 4.8,
+    "abreHora": 11,
+    "cierraHora": 22,
+    "menu": ["Pollo asado", "Espaguetis a la napolitana", "Flan casero"],
+    "resenas": [
+      { "autor": "Valeria", "comentario": "Buen tamaño de platos y precio justo." }
+    ]
+  },
+  {
+    "id": "habana-02",
+    "nombre": "Café y Dulces Centro",
+    "zona": "Centro Habana",
+    "especialidad": "Cafetería y repostería",
+    "rangoPrecio": "$",
+    "calidadPrecio": 4.6,
+    "abreHora": 8,
+    "cierraHora": 20,
+    "menu": ["Café expreso", "Waffles", "Batido de frutas"],
+    "resenas": [
+      { "autor": "Sofía", "comentario": "Ideal para merendar rápido sin gastar de más." }
+    ]
+  }
+]
