@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qhaypacomer — Guía gastronómica de La Habana</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#d6336c" />
+  <style>
+    :root {
+      --bg: #fff8fa;
+      --card: #ffffff;
+      --ink: #241922;
+      --muted: #6b5a66;
+      --accent: #d6336c;
+      --accent-soft: #ffe3ec;
+      --border: #edd7e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input, select, button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input { flex: 1 1 200px; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .grid { display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .menu-list {
+      margin: 8px 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .review-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .review-form input {
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      min-width: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-label="Logo de Qhaypacomer">
+      <circle cx="32" cy="32" r="30" fill="#d6336c" />
+      <circle cx="32" cy="32" r="19" fill="none" stroke="#fff8fa" stroke-width="3" />
+      <path d="M22 20v12m5-12v12m-2.5-12v24M40 20c3 4 3 10 0 14v10" stroke="#fff8fa" stroke-width="3" stroke-linecap="round" fill="none" />
+    </svg>
+    <div>
+      <h1>Qhaypacomer</h1>
+      <p class="sub">La Habana · Menús y ranking calidad-precio</p>
+    </div>
+  </header>
+
+  <section class="controls">
+    <input id="buscador" type="search" placeholder="Buscar local, zona o plato..." />
+    <button id="btnAbiertos" type="button">Abierto ahora</button>
+    <select id="orden">
+      <option value="ranking">Mayor calidad-precio</option>
+      <option value="nombre">Nombre (A-Z)</option>
+    </select>
+  </section>
+
+  <main id="lista" class="grid"></main>
+
+  <script>
+    let locales = [];
+    let soloAbiertos = false;
+
+    function estaAbierto(local) {
+      const horaActual = new Date().getHours();
+      return horaActual >= local.abreHora && horaActual < local.cierraHora;
+    }
+
+    function render() {
+      const texto = document.getElementById('buscador').value.trim().toLowerCase();
+      const criterio = document.getElementById('orden').value;
+      const contenedor = document.getElementById('lista');
+
+      let filtrados = locales.filter((l) => {
+        const coincideTexto =
+          !texto ||
+          l.nombre.toLowerCase().includes(texto) ||
+          l.zona.toLowerCase().includes(texto) ||
+          l.especialidad.toLowerCase().includes(texto) ||
+          l.menu.some((m) => m.toLowerCase().includes(texto));
+
+        const coincideHorario = !soloAbiertos || estaAbierto(l);
+        return coincideTexto && coincideHorario;
+      });
+
+      if (criterio === 'ranking') {
+        filtrados.sort((a, b) => b.calidadPrecio - a.calidadPrecio);
+      } else {
+        filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      }
+
+      if (!filtrados.length) {
+        contenedor.innerHTML = '<div class="card">No se encontraron locales con ese filtro.</div>';
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map((l) => {
+        const abierto = estaAbierto(l);
+        return `
+          <article class="card">
+            <div class="top">
+              <strong>${l.nombre}</strong>
+              <span class="badge">Calidad-precio: ${l.calidadPrecio} · ${l.rangoPrecio}</span>
+            </div>
+            <p class="sub">${l.zona} · ${l.especialidad} · ${abierto ? 'Abierto ahora' : 'Cerrado ahora'}</p>
+            <ul class="menu-list">
+              ${l.menu.map((item) => `<li>${item}</li>`).join('')}
+            </ul>
+            <div class="sub"><strong>Reseñas:</strong> ${l.resenas.map((r) => `${r.autor}: "${r.comentario}"`).join(' · ') || 'Sin reseñas aún'}</div>
+            <form class="review-form" onsubmit="agregarResena(event, '${l.id}')">
+              <input type="text" name="comentario" placeholder="Escribe una reseña rápida..." required />
+              <button class="primary" type="submit">Publicar</button>
+            </form>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function agregarResena(evento, idLocal) {
+      evento.preventDefault();
+      const input = evento.target.elements.comentario;
+      const comentario = input.value.trim();
+      if (!comentario) return;
+
+      const objetivo = locales.find((l) => l.id === idLocal);
+      if (objetivo) {
+        objetivo.resenas.push({ autor: 'Tú', comentario });
+        input.value = '';
+        render();
+      }
+    }
+
+    document.getElementById('buscador').addEventListener('input', render);
+    document.getElementById('orden').addEventListener('change', render);
+    document.getElementById('btnAbiertos').addEventListener('click', (e) => {
+      soloAbiertos = !soloAbiertos;
+      e.target.classList.toggle('active', soloAbiertos);
+      render();
+    });
+
+    fetch('./locales.json')
+      .then((res) => res.json())
+      .then((data) => {
+        locales = data;
+        render();
+      })
+      .catch(() => {
+        document.getElementById('lista').innerHTML =
+          '<div class="card">Sube locales.json junto a index.html para cargar los establecimientos.</div>';
+      });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
